@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menù di Natale</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-evergreen: #0d1f18;
+      --bg-burgundy: #240c12;
+      --cream: #faf6ef;
+      --gold: #d4af37;
+      --gold-soft: #ebd48c;
+      --burgundy-accent: #7a1f2b;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-evergreen);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(212, 175, 55, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(122, 31, 43, 0.28) 0%, transparent 50%),
+        radial-gradient(circle at 50% 100%, rgba(212, 175, 55, 0.08) 0%, transparent 55%);
+      color: var(--cream);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Discrete ambient golden particles */
+    .particles-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .gold-particle {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(235, 212, 140, 0.85) 0%, rgba(212, 175, 55, 0) 70%);
+      animation: floatUp linear infinite;
+      opacity: 0;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) translateX(0px) scale(0.8); opacity: 0; }
+      15% { opacity: 0.45; }
+      85% { opacity: 0.35; }
+      100% { transform: translateY(-10vh) translateX(22px) scale(1.1); opacity: 0; }
+    }
+
+    /* 3D Perspective Card Mechanics */
+    .dish-scene {
+      perspective: 1200px;
+      touch-action: pan-y;
+      cursor: grab;
+    }
+    .dish-scene:active {
+      cursor: grabbing;
+    }
+
+    .dish-card {
+      position: relative;
+      width: 100%;
+      min-height: 106px;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), min-height 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .dish-card.is-flipped {
+      min-height: 298px;
+      transform: rotateY(180deg);
+    }
+
+    .dish-card.is-dragging {
+      transition: none;
+    }
+
+    .dish-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+      overflow: hidden;
+    }
+
+    .dish-front {
+      background:
+        linear-gradient(145deg, #faf6ef 0%, #f1e8d6 100%) padding-box,
+        linear-gradient(135deg, #f4e09b 0%, #b8901f 35%, #f2dc91 65%, #c9a227 100%) border-box;
+      color: #182620;
+      border: 2px solid transparent;
+      box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .dish-back {
+      transform: rotateY(180deg);
+      background:
+        linear-gradient(160deg, #163026 0%, #0d1d17 100%) padding-box,
+        linear-gradient(135deg, #f4e09b 0%, #b8901f 35%, #f2dc91 65%, #c9a227 100%) border-box;
+      border: 2px solid transparent;
+      box-shadow: 0 24px 48px -14px rgba(0, 0, 0, 0.72), 0 0 28px rgba(212, 175, 55, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.25rem 1.15rem;
+    }
+
+    /* 3D Pop-up Ceramic Plate */
+    .plate-stage {
+      perspective: 900px;
+      width: 162px;
+      height: 162px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .plate-3d {
+      width: 152px;
+      height: 152px;
+      border-radius: 9999px;
+      transform: translateZ(0px) rotateX(0deg) rotateY(0deg);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+      filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.6));
+      will-change: transform;
+    }
+
+    .dish-card.is-flipped .plate-3d {
+      transform: translateZ(26px) scale(1.04);
+    }
+
+    /* Gold shimmer divider */
+    .plate-photo {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 9999px; display: block;
+      border: 3px solid #d4af37; box-shadow: 0 0 0 2px rgba(244, 224, 155, 0.35), inset 0 0 12px rgba(0, 0, 0, 0.3);
+      background: #163026;
+    }
+
+    .gold-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.75) 50%, transparent 100%);
+    }
+
+    /* Toggle Pill */
+    .menu-toggle-btn {
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .menu-toggle-btn.active {
+      background: linear-gradient(135deg, #6e1a25 0%, #8f2433 100%);
+      color: #fffaf0;
+      box-shadow: 0 6px 18px rgba(110, 26, 37, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      border-color: rgba(212, 175, 55, 0.6);
+    }
+
+    /* Intro screen */
+    .intro-fade { opacity: 0; transform: translateY(14px); animation: introIn 1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .d1 { animation-delay: 0.15s; } .d2 { animation-delay: 0.4s; } .d3 { animation-delay: 0.65s; }
+    .d4 { animation-delay: 0.9s; } .d5 { animation-delay: 1.2s; }
+    @keyframes introIn { to { opacity: 1; transform: none; } }
+    .twinkle { animation: twinkle 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .twinkle.t2 { animation-delay: 0.8s; } .twinkle.t3 { animation-delay: 1.6s; }
+    @keyframes twinkle { 0%,100% { opacity: 0.55; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.15); } }
+    .bounce-y { animation: bounceY 1.8s ease-in-out infinite; }
+    @keyframes bounceY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
+    .tree-glow { filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.35)); }
+
+    /* Gold frame: inner line + corner studs */
+    .dish-face::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: calc(1.25rem - 5px);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      pointer-events: none;
+    }
+    .dish-face::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12px 12px, #d4af37 0 2px, transparent 2.6px),
+        radial-gradient(circle at calc(100% - 12px) 12px, #d4af37 0 2px, transparent 2.6px),
+        radial-gradient(circle at 12px calc(100% - 12px), #d4af37 0 2px, transparent 2.6px),
+        radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #d4af37 0 2px, transparent 2.6px);
+    }
+
+    /* Menu switch: cards swing out/in in 3D, gold sweep, sparks */
+    .dish-scene.out {
+      animation: sceneOut 0.38s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+      animation-delay: calc(var(--i) * 35ms);
+      pointer-events: none;
+    }
+    @keyframes sceneOut {
+      to { opacity: 0; transform: perspective(900px) rotateY(calc(var(--dir) * -80deg)) translateX(calc(var(--dir) * -24px)) scale(0.9); }
+    }
+    .dish-scene.in {
+      animation: sceneIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(var(--i) * 70ms + 80ms);
+    }
+    @keyframes sceneIn {
+      from { opacity: 0; transform: perspective(900px) rotateY(calc(var(--dir) * 85deg)) translateX(calc(var(--dir) * 30px)) scale(0.88); }
+      to { opacity: 1; transform: none; }
+    }
+    .title-in { animation: titleIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    @keyframes titleIn {
+      from { opacity: 0; letter-spacing: 0.45em; }
+      to { opacity: 1; letter-spacing: 0.025em; }
+    }
+    #sweep {
+      position: fixed; inset: 0; z-index: 25; pointer-events: none; opacity: 0; transform: translateX(-100%);
+      background: linear-gradient(105deg, transparent 38%, rgba(235, 212, 140, 0.28) 48%, rgba(255, 246, 214, 0.5) 50%, rgba(235, 212, 140, 0.28) 52%, transparent 62%);
+    }
+    #sweep.run { animation: sweepGo 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
+    @keyframes sweepGo {
+      0% { opacity: 1; transform: translateX(-100%); }
+      100% { opacity: 1; transform: translateX(100%); }
+    }
+    .spark { position: fixed; z-index: 40; pointer-events: none; border-radius: 50%; animation: sparkOut 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+    @keyframes sparkOut {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); }
+    }
+
+    /* Snow + string lights */
+    #snowCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }
+    .lights { position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 20; pointer-events: none; }
+    .lights::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(235, 212, 140, 0.35), transparent); }
+    .bulb { position: absolute; width: 8px; height: 11px; border-radius: 50% 50% 55% 55%; background: currentColor; transform: translateX(-50%); animation: bulb 3s ease-in-out infinite; }
+    .bulb::before { content: ''; position: absolute; left: 50%; top: -4px; width: 1px; height: 4px; background: rgba(235, 212, 140, 0.6); }
+    @keyframes bulb {
+      0%, 100% { opacity: 0.4; box-shadow: 0 0 3px 0 currentColor; }
+      50% { opacity: 1; box-shadow: 0 0 11px 3px currentColor; }
+    }
+
+    /* Music button */
+    .music-btn {
+      position: fixed; right: 14px; bottom: 14px; z-index: 30;
+      width: 46px; height: 46px; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      color: #ebd48c; background: rgba(8, 21, 16, 0.85); backdrop-filter: blur(8px);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition: all 0.3s ease;
+    }
+    .music-btn.on { background: linear-gradient(135deg, #6e1a25, #8f2433); color: #fffaf0; box-shadow: 0 0 18px rgba(212, 175, 55, 0.45); }
+    .music-btn .slash { transition: opacity 0.2s; }
+    .music-btn.on .slash { opacity: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bulb, .gold-particle, .bounce-y, .twinkle, .title-in, .dish-scene.in, .dish-scene.out, #sweep, .spark { animation: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-300/30 selection:text-amber-100">
+
+  <!-- Ambient Golden Particles -->
+  <div class="particles-container" id="particlesContainer" aria-hidden="true"></div>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <div id="sweep" aria-hidden="true"></div>
+  <button id="musicBtn" class="music-btn" onclick="toggleMusic()" aria-pressed="false" aria-label="Musica di sottofondo">
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>
+      <line class="slash" x1="3" y1="3" x2="21" y2="21"/>
+    </svg>
+  </button>
+
+  <!-- Intro -->
+  <section id="intro" class="relative z-10 min-h-[100svh] flex flex-col items-center justify-center text-center px-6">
+    <svg class="intro-fade d1 tree-glow w-36 sm:w-44 mb-6" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="treeGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f4e09b"/><stop offset="50%" stop-color="#c9a227"/><stop offset="100%" stop-color="#f2dc91"/>
+        </linearGradient>
+      </defs>
+      <polygon class="twinkle" points="60,4 63.5,13 73,13.4 65.6,19.4 68.2,28.6 60,23.4 51.8,28.6 54.4,19.4 47,13.4 56.5,13" fill="url(#treeGold)"/>
+      <polygon points="60,28 82,66 38,66" fill="#12301f" stroke="url(#treeGold)" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="60,50 90,100 30,100" fill="#143723" stroke="url(#treeGold)" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="60,80 98,136 22,136" fill="#163f28" stroke="url(#treeGold)" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="53" y="136" width="14" height="12" rx="2" fill="url(#treeGold)"/>
+      <path d="M44 62 Q60 72 76 62" fill="none" stroke="#ebd48c" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.8"/>
+      <path d="M38 94 Q60 108 82 94" fill="none" stroke="#ebd48c" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.8"/>
+      <path d="M30 128 Q60 146 90 128" fill="none" stroke="#ebd48c" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.8"/>
+      <circle class="twinkle" cx="54" cy="76" r="3" fill="#9c2a3a"/>
+      <circle class="twinkle t2" cx="70" cy="90" r="3" fill="#ebd48c"/>
+      <circle class="twinkle t3" cx="46" cy="112" r="3.2" fill="#ebd48c"/>
+      <circle class="twinkle" cx="76" cy="120" r="3.2" fill="#9c2a3a"/>
+      <circle class="twinkle t2" cx="60" cy="126" r="2.6" fill="#ebd48c"/>
+      <circle class="twinkle t3" cx="62" cy="56" r="2.4" fill="#9c2a3a"/>
+    </svg>
+
+    <p class="intro-fade d2 uppercase tracking-[0.4em] text-[11px] sm:text-xs text-[#ebd48c]/85 mb-3">Il nostro</p>
+    <h1 class="intro-fade d2 font-serif-display text-6xl sm:text-7xl font-semibold tracking-tight text-[#faf6ef] leading-[0.95]">
+      Menù di<br /><span class="italic text-[#ebd48c]">Natale</span>
+    </h1>
+    <div class="intro-fade d3 gold-divider w-40 mx-auto mt-7"></div>
+    <p class="intro-fade d3 font-serif-display italic text-xl sm:text-2xl text-[#faf6ef]/90 mt-5 max-w-xs sm:max-w-md leading-snug">A Natale la tavola si allunga<br />e il cuore si fa più grande</p>
+    <p class="intro-fade d4 text-[11px] uppercase tracking-[0.3em] text-[#ebd48c]/80 mt-4">Buone feste in famiglia · 2026</p>
+
+    <button onclick="scrollToMenu()" class="intro-fade d5 absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[#ebd48c]/85 hover:text-[#ebd48c] transition-colors" aria-label="Scopri il menù">
+      <span class="text-[11px] uppercase tracking-[0.3em]">Scopri il menù</span>
+      <svg class="w-5 h-5 bounce-y" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+    </button>
+  </section>
+
+  <!-- Main Container -->
+  <main class="relative z-10 max-w-xl mx-auto px-4 pt-10 pb-14">
+
+<!-- Switcher: Cenone della Vigilia / Pranzo di Natale -->
+    <div class="bg-[#081510]/85 backdrop-blur-md p-1.5 rounded-2xl border border-amber-400/30 flex items-center gap-1.5 mb-8 shadow-2xl">
+      <button
+        id="btnVigilia"
+        onclick="switchMenu('vigilia')"
+        class="menu-toggle-btn active flex-1 py-3 px-2.5 rounded-xl border border-transparent flex flex-col items-center justify-center"
+      >
+        <span class="text-sm font-medium leading-tight">Cenone della Vigilia</span>
+        <span class="text-[11px] text-amber-200/80 mt-0.5 font-light">24 Dicembre</span>
+      </button>
+      <button
+        id="btnPranzo"
+        onclick="switchMenu('pranzo')"
+        class="menu-toggle-btn flex-1 py-3 px-2.5 rounded-xl text-emerald-100/80 border border-transparent flex flex-col items-center justify-center hover:text-white"
+      >
+        <span class="text-sm font-medium leading-tight">Pranzo di Natale</span>
+        <span class="text-[11px] text-emerald-200/65 mt-0.5 font-light">25 Dicembre</span>
+      </button>
+    </div>
+
+    <!-- Dynamic Menu Sections -->
+    <div id="menuContainer" class="space-y-9"></div>
+
+    <footer class="text-center pt-14 pb-6">
+      <div class="gold-divider w-32 mx-auto mb-6"></div>
+      <p class="font-serif-display italic text-2xl text-[#faf6ef]/95 leading-snug">Il posto più bello<br />è sempre a tavola, insieme</p>
+      <p class="font-serif-display text-3xl font-semibold text-[#ebd48c] mt-5">Buon Natale da tutti noi</p>
+    </footer>
+  </main>
+
+  <script>
+    // Generates an offline-safe, layered 3D porcelain plate SVG customized per dish
+    function renderPlateSVG(artKey) {
+      const basePlate = (innerContent) => `
+        <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="porcelainRim-${artKey}" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fffdf8"/>
+              <stop offset="72%" stop-color="#efe6d5"/>
+              <stop offset="100%" stop-color="#d2c3a8"/>
+            </radialGradient>
+            <radialGradient id="porcelainWell-${artKey}" cx="45%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="80%" stop-color="#f5efe2"/>
+              <stop offset="100%" stop-color="#dfd3be"/>
+            </radialGradient>
+            <linearGradient id="goldTrim-${artKey}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f4e09b"/>
+              <stop offset="50%" stop-color="#c9a227"/>
+              <stop offset="100%" stop-color="#f2dc91"/>
+            </linearGradient>
+            <filter id="foodShadow-${artKey}" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#1a120b" flood-opacity="0.32"/>
+            </filter>
+          </defs>
+          <!-- Outer Ceramic Rim -->
+          <circle cx="100" cy="100" r="96" fill="url(#porcelainRim-${artKey})" stroke="url(#goldTrim-${artKey})" stroke-width="3.5"/>
+          <circle cx="100" cy="100" r="88" fill="none" stroke="url(#goldTrim-${artKey})" stroke-width="1" opacity="0.65"/>
+          <!-- Inner Well -->
+          <circle cx="100" cy="100" r="76" fill="url(#porcelainWell-${artKey})" stroke="#d9ccb4" stroke-width="1"/>
+          <!-- Subtle top-left ceramic sheen -->
+          <ellipse cx="70" cy="52" rx="34" ry="11" fill="#ffffff" opacity="0.45" transform="rotate(-24 70 52)"/>
+          <!-- Dish Art -->
+          <g filter="url(#foodShadow-${artKey})">
+            ${innerContent}
+          </g>
+        </svg>
+      `;
+
+      const arts = {
+        pesceInsalata: `
+          <!-- Oil glaze pool -->
+          <ellipse cx="100" cy="102" rx="54" ry="48" fill="#e9f2c8" opacity="0.65"/>
+          <!-- White fish & octopus slices -->
+          <ellipse cx="82" cy="88" rx="18" ry="11" fill="#f9f5ee" stroke="#e3d8c5" stroke-width="1" transform="rotate(-18 82 88)"/>
+          <ellipse cx="118" cy="92" rx="19" ry="10" fill="#fbf7f1" stroke="#e0d2bc" stroke-width="1" transform="rotate(24 118 92)"/>
+          <ellipse cx="98" cy="118" rx="20" ry="11" fill="#f7f1e7" stroke="#dfd1ba" stroke-width="1" transform="rotate(-8 98 118)"/>
+          <!-- Octopus rings -->
+          <circle cx="76" cy="112" r="10" fill="#fffaf3" stroke="#9e3f53" stroke-width="3.5"/>
+          <circle cx="122" cy="116" r="9" fill="#fffaf3" stroke="#a64357" stroke-width="3"/>
+          <!-- Shrimp / Gamberi -->
+          <path d="M90 74 Q108 58 122 76 Q112 72 102 78 Z" fill="#f28c6b" stroke="#d96a48" stroke-width="1"/>
+          <path d="M68 98 Q62 118 78 128 Q72 116 76 106 Z" fill="#f59a7a" stroke="#d96a48" stroke-width="1"/>
+          <!-- Lemon slice -->
+          <circle cx="126" cy="78" r="14" fill="#f7df59" stroke="#e0be22" stroke-width="2"/>
+          <circle cx="126" cy="78" r="10.5" fill="#fff5a8"/>
+          <line x1="126" y1="67" x2="126" y2="89" stroke="#e0be22" stroke-width="1"/>
+          <line x1="115" y1="78" x2="137" y2="78" stroke="#e0be22" stroke-width="1"/>
+          <!-- Black olives -->
+          <circle cx="96" cy="96" r="4.5" fill="#2d2629"/>
+          <circle cx="109" cy="126" r="4" fill="#2d2629"/>
+          <!-- Parsley leaves & oil gloss -->
+          <circle cx="88" cy="103" r="3" fill="#2f7d3a"/>
+          <circle cx="106" cy="84" r="3.2" fill="#3a8f45"/>
+          <circle cx="114" cy="104" r="2.8" fill="#2f7d3a"/>
+          <circle cx="82" cy="124" r="2.5" fill="#3a8f45"/>
+          <circle cx="96" cy="82" r="2" fill="#ffffff" opacity="0.8"/>
+        `,
+        rinforzo: `
+          <circle cx="100" cy="100" r="46" fill="#ebe3c8"/>
+          <circle cx="84" cy="84" r="15" fill="#f5f0e1" stroke="#d9d0b8" stroke-width="1"/>
+          <circle cx="114" cy="82" r="14" fill="#f2ecd9" stroke="#d9d0b8" stroke-width="1"/>
+          <circle cx="80" cy="114" r="14" fill="#f5f0e1" stroke="#d9d0b8" stroke-width="1"/>
+          <circle cx="116" cy="116" r="15" fill="#f2ecd9" stroke="#d9d0b8" stroke-width="1"/>
+          <circle cx="100" cy="100" r="13" fill="#faf6eb"/>
+          <!-- Red papaccelle -->
+          <path d="M76 96 Q88 86 96 98" fill="none" stroke="#c92a2a" stroke-width="6" stroke-linecap="round"/>
+          <path d="M108 106 Q120 96 128 110" fill="none" stroke="#d63333" stroke-width="5.5" stroke-linecap="round"/>
+          <!-- Olives & capers -->
+          <circle cx="98" cy="76" r="4.5" fill="#231f20"/>
+          <circle cx="122" cy="96" r="4.5" fill="#231f20"/>
+          <circle cx="96" cy="124" r="4.5" fill="#231f20"/>
+          <circle cx="72" cy="104" r="3" fill="#546e38"/>
+          <circle cx="108" cy="90" r="3" fill="#546e38"/>
+        `,
+        vongole: `
+          <circle cx="100" cy="100" r="48" fill="#e8c26b"/>
+          <path d="M62 100 Q80 62 118 76 Q142 96 122 128 Q90 144 64 118 Z" fill="none" stroke="#f2d688" stroke-width="5"/>
+          <path d="M72 86 Q104 68 128 96 Q116 130 78 122 Z" fill="none" stroke="#f7e1a1" stroke-width="4.5"/>
+          <!-- Clams -->
+          <ellipse cx="80" cy="88" rx="9" ry="6" fill="#5e544b" stroke="#3d352e" stroke-width="1.5" transform="rotate(-25 80 88)"/>
+          <ellipse cx="120" cy="90" rx="9" ry="6" fill="#4a423b" stroke="#332c27" stroke-width="1.5" transform="rotate(30 120 90)"/>
+          <ellipse cx="102" cy="122" rx="10" ry="6" fill="#63584f" stroke="#3d352e" stroke-width="1.5" transform="rotate(-10 102 122)"/>
+          <ellipse cx="98" cy="98" rx="8" ry="5" fill="#73675d"/>
+          <circle cx="94" cy="82" r="2.5" fill="#2e7d32"/>
+          <circle cx="114" cy="110" r="2.8" fill="#2e7d32"/>
+          <circle cx="84" cy="112" r="2.5" fill="#2e7d32"/>
+        `,
+        paccheri: `
+          <circle cx="100" cy="100" r="50" fill="#c94330" opacity="0.22"/>
+          <ellipse cx="84" cy="88" rx="16" ry="11" fill="#f0c869" stroke="#d49e35" stroke-width="2" transform="rotate(-20 84 88)"/>
+          <ellipse cx="116" cy="92" rx="16" ry="11" fill="#f5d27d" stroke="#d49e35" stroke-width="2" transform="rotate(18 116 92)"/>
+          <ellipse cx="98" cy="118" rx="17" ry="11" fill="#ebc05b" stroke="#c9932c" stroke-width="2" transform="rotate(-8 98 118)"/>
+          <!-- Cherry tomatoes -->
+          <circle cx="76" cy="112" r="7.5" fill="#d92b2b"/>
+          <circle cx="122" cy="116" r="7" fill="#e03a3a"/>
+          <circle cx="102" cy="76" r="7" fill="#c92424"/>
+          <circle cx="100" cy="100" r="3" fill="#2e7d32"/>
+          <circle cx="88" cy="104" r="2.5" fill="#2e7d32"/>
+        `,
+        baccala: `
+          <ellipse cx="100" cy="102" rx="50" ry="44" fill="#c4452b" opacity="0.22"/>
+          <rect x="62" y="76" width="76" height="30" rx="12" fill="#e3a94b" stroke="#b0761e" stroke-width="2" transform="rotate(-10 100 91)"/>
+          <rect x="68" y="102" width="68" height="28" rx="11" fill="#ebb85d" stroke="#b87e22" stroke-width="2" transform="rotate(9 100 116)"/>
+          <circle cx="132" cy="122" r="11" fill="#f7df59" stroke="#e0be22" stroke-width="1.5"/>
+          <circle cx="80" cy="88" r="2.5" fill="#fff0c2" opacity="0.75"/>
+          <circle cx="116" cy="112" r="2.5" fill="#fff0c2" opacity="0.75"/>
+          <circle cx="100" cy="96" r="3" fill="#2e7d32"/>
+        `,
+        capitone: `
+          <ellipse cx="100" cy="100" rx="52" ry="40" fill="#6b4423" opacity="0.2"/>
+          <path d="M58 112 Q92 68 142 96" fill="none" stroke="#5c3820" stroke-width="18" stroke-linecap="round"/>
+          <path d="M62 110 Q94 74 138 98" fill="none" stroke="#855632" stroke-width="10" stroke-linecap="round"/>
+          <line x1="82" y1="86" x2="90" y2="104" stroke="#24140a" stroke-width="3" opacity="0.7"/>
+          <line x1="106" y1="82" x2="112" y2="100" stroke="#24140a" stroke-width="3" opacity="0.7"/>
+          <circle cx="132" cy="120" r="11" fill="#f7df59" stroke="#e0be22" stroke-width="1.5"/>
+          <circle cx="72" cy="84" r="3" fill="#2e7d32"/>
+        `,
+        friarielli: `
+          <circle cx="100" cy="100" r="48" fill="#2d5a27"/>
+          <circle cx="82" cy="88" r="18" fill="#3a7332"/>
+          <circle cx="118" cy="92" r="17" fill="#32662b"/>
+          <circle cx="96" cy="116" r="19" fill="#42823a"/>
+          <circle cx="118" cy="118" r="15" fill="#254f20"/>
+          <!-- Garlic & chili -->
+          <ellipse cx="94" cy="94" rx="5" ry="3" fill="#f7f0d4"/>
+          <circle cx="110" cy="86" r="3" fill="#d92b2b"/>
+          <circle cx="86" cy="114" r="2.8" fill="#d92b2b"/>
+          <circle cx="116" cy="106" r="3" fill="#f7f0d4"/>
+        `,
+        struffoli: `
+          <circle cx="100" cy="100" r="46" fill="#d48817" opacity="0.35"/>
+          <circle cx="86" cy="86" r="9" fill="#e8a735"/>
+          <circle cx="102" cy="82" r="9" fill="#f0b643"/>
+          <circle cx="116" cy="90" r="9" fill="#de9b28"/>
+          <circle cx="78" cy="102" r="9" fill="#f0b643"/>
+          <circle cx="94" cy="98" r="10" fill="#f5c253"/>
+          <circle cx="112" cy="104" r="9" fill="#e8a735"/>
+          <circle cx="86" cy="116" r="9" fill="#de9b28"/>
+          <circle cx="102" cy="118" r="9" fill="#f0b643"/>
+          <circle cx="118" cy="116" r="8" fill="#d48d1e"/>
+          <!-- Colorful sprinkles -->
+          <circle cx="92" cy="92" r="2.2" fill="#e03131"/>
+          <circle cx="108" cy="96" r="2.2" fill="#2b8a3e"/>
+          <circle cx="98" cy="110" r="2.2" fill="#1971c2"/>
+          <circle cx="84" cy="104" r="2.2" fill="#f06595"/>
+          <circle cx="114" cy="88" r="2.2" fill="#ffffff"/>
+        `,
+        roccoco: `
+          <!-- Roccocò ring -->
+          <circle cx="86" cy="94" r="24" fill="none" stroke="#8f5424" stroke-width="14"/>
+          <circle cx="86" cy="94" r="24" fill="none" stroke="#a86832" stroke-width="8"/>
+          <!-- Mostacciolo diamond -->
+          <polygon points="124,78 148,108 124,136 100,108" fill="#3b2316" stroke="#24140b" stroke-width="2"/>
+          <line x1="112" y1="94" x2="136" y2="122" stroke="#593622" stroke-width="1.5" opacity="0.5"/>
+        `,
+        tagliere: `
+          <rect x="52" y="64" width="96" height="72" rx="10" fill="#8f5f35" stroke="#5e3a1c" stroke-width="2"/>
+          <ellipse cx="82" cy="92" rx="18" ry="12" fill="#c94b4b"/>
+          <ellipse cx="86" cy="110" rx="18" ry="12" fill="#d66363"/>
+          <polygon points="108,82 136,82 132,118 110,114" fill="#f5de82" stroke="#d4b44a" stroke-width="1.5"/>
+          <circle cx="122" cy="124" r="5" fill="#7a1f2b"/>
+          <circle cx="132" cy="122" r="4" fill="#7a1f2b"/>
+        `,
+        minestra: `
+          <circle cx="100" cy="100" r="52" fill="#738f3a"/>
+          <circle cx="82" cy="86" r="14" fill="#4f6e24"/>
+          <circle cx="118" cy="92" r="15" fill="#3f591c"/>
+          <circle cx="96" cy="118" r="16" fill="#597a29"/>
+          <rect x="88" y="88" width="16" height="14" rx="4" fill="#f0d9b5"/>
+          <rect x="108" y="106" width="14" height="12" rx="3" fill="#e6b0aa"/>
+        `,
+        arrosto: `
+          <ellipse cx="100" cy="102" rx="48" ry="38" fill="#6b3e26" opacity="0.35"/>
+          <ellipse cx="82" cy="96" rx="18" ry="26" fill="#9c6a4b" stroke="#633c24" stroke-width="2" transform="rotate(-14 82 96)"/>
+          <ellipse cx="104" cy="98" rx="18" ry="26" fill="#a87453" stroke="#633c24" stroke-width="2" transform="rotate(-10 104 98)"/>
+          <ellipse cx="124" cy="102" rx="16" ry="24" fill="#8f5e3f" stroke="#59351e" stroke-width="2" transform="rotate(-6 124 102)"/>
+          <circle cx="72" cy="128" r="7" fill="#e3a94b"/>
+          <circle cx="128" cy="76" r="6" fill="#d99a38"/>
+        `,
+        patate: `
+          <circle cx="84" cy="88" r="15" fill="#e6a945" stroke="#b57d24" stroke-width="1.5"/>
+          <circle cx="118" cy="90" r="16" fill="#dba03d" stroke="#b57d24" stroke-width="1.5"/>
+          <circle cx="96" cy="118" r="15" fill="#f0b654" stroke="#b57d24" stroke-width="1.5"/>
+          <circle cx="124" cy="116" r="13" fill="#cf902b" stroke="#9e6b1a" stroke-width="1.5"/>
+          <line x1="78" y1="84" x2="90" y2="92" stroke="#2d5a27" stroke-width="2"/>
+          <line x1="112" y1="88" x2="124" y2="96" stroke="#2d5a27" stroke-width="2"/>
+        `,
+        insalataMista: `
+          <circle cx="100" cy="100" r="46" fill="#4f9438"/>
+          <circle cx="84" cy="88" r="18" fill="#6ab04c"/>
+          <circle cx="116" cy="108" r="17" fill="#5da142"/>
+          <circle cx="92" cy="116" r="8" fill="#e03a3a"/>
+          <circle cx="118" cy="84" r="7" fill="#e03a3a"/>
+          <circle cx="100" cy="96" r="5" fill="#f5de82"/>
+        `,
+      };
+
+      return basePlate(arts[artKey] || arts.pesceInsalata);
+    }
+
+    const MENU_DATA = {
+      vigilia: [
+        {
+          category: "Antipasti",
+          items: [
+            { id: "v-chef", photo: "img/01.jpg", name: "Antipasto dello Chef", subtitle: "Una selezione di assaggi per la tavola", description: "Apertura della serata con una selezione di assaggi pensati per la tavola.", art: "tagliere" },
+            { id: "v-tartine", photo: "img/02.jpg", name: "Tartine assortite", subtitle: "Pane tostato sottile con creme e abbinamenti misti", description: "Pane tostato sottile con creme e abbinamenti misti.", art: "tagliere" },
+            { id: "v-salmone", photo: "img/03.jpg", name: "Salmone norvegese affumicato", subtitle: "Su rucola selvatica e cipolline in agrodolce", description: "Su letto di rucola selvatica, cipolline in agrodolce e un filo di olio extravergine.", art: "pesceInsalata" },
+            { id: "v-rinforzo", photo: "img/04.jpg", name: "Insalata di rinforzo", subtitle: "Cavolfiore, olive nere, sottaceti e papaccelle", description: "Cavolfiore croccante, olive nere, sottaceti della tradizione e papaccelle.", art: "rinforzo" },
+            { id: "v-polpettine", photo: "img/05.jpg", name: "Polpettine di baccal\u00e0", subtitle: "Dorate fuori e morbide dentro, con limone", description: "Dorate fuori e morbide dentro, con patate, prezzemolo fresco e nota di limone.", art: "baccala" }
+          ]
+        },
+        {
+          category: "Primo",
+          items: [
+            { id: "v-vongole", photo: "img/06.jpg", name: "Spaghetti alle vongole veraci", subtitle: "Pasta di Gragnano IGP, prezzemolo e olio nuovo", description: "Pasta di Gragnano IGP trafilata al bronzo, emulsione leggera al prezzemolo e olio nuovo.", art: "vongole" }
+          ]
+        },
+        {
+          category: "Secondi",
+          items: [
+            { id: "v-baccala", photo: "img/07.jpg", name: "Baccal\u00e0 fritto su letto di papaccelle", subtitle: "In pastella croccante su papaccelle napoletane", description: "Filetti in pastella croccante adagiati su papaccelle napoletane.", art: "baccala" },
+            { id: "v-capitone", photo: "img/08.jpg", name: "Capitone fritto", subtitle: "Asciutto e dorato, con limone fresco", description: "Tranci passati nella farina e fritti a regola d'arte per restare asciutti e dorati, con limone fresco.", art: "capitone" }
+          ]
+        },
+        {
+          category: "Contorni",
+          items: [
+            { id: "v-broccoli", photo: "img/09.jpg", name: "Broccoli di Natale", subtitle: "Olio extravergine, aglio e un tocco di limone", description: "Cime tenere della tradizione, condite con olio extravergine d'oliva, aglio e un tocco di limone.", art: "friarielli" },
+            { id: "v-russa", photo: "img/10.jpg", name: "Insalata russa capricciosa", subtitle: "Verdure a julienne, sottaceti e maionese vellutata", description: "Verdure tagliate a julienne, sottaceti croccanti e maionese vellutata.", art: "insalataMista" }
+          ]
+        },
+        {
+          category: "A chiudere",
+          items: [
+            { id: "v-castagne", photo: "img/11.jpg", name: "Castagne al forno", subtitle: "Calde sul tavolo, per il rito del dopo cena", description: "Cotte al forno e servite calde sul tavolo, per il classico rito del dopo cena.", art: "patate" },
+            { id: "v-fruttasecca", photo: "img/12.jpg", name: "Selezione di frutta secca", subtitle: "Da sgusciare con calma tra una chiacchiera e l'altra", description: "Misto di stagione da sgusciare con calma tra una chiacchiera e l'altra.", art: "roccoco" },
+            { id: "v-dolci", photo: "img/13.jpg", name: "Dolci della tradizione", subtitle: "I classici natalizi napoletani", description: "I dolci classici del Natale napoletano: tanti, da assaggiare uno dopo l'altro.", art: "struffoli" },
+            { id: "v-caffe", photo: "img/14.jpg", name: "Caff\u00e8 espresso", subtitle: "Servito caldo a fine pasto", description: "Servito caldo a fine pasto.", art: "roccoco" },
+            { id: "v-amaro", photo: "img/15.jpg", name: "Amaro", subtitle: "Selezione di digestivi della casa", description: "Selezione di digestivi della casa.", art: "roccoco" }
+          ]
+        }
+      ],
+      pranzo: [
+        {
+          category: "Antipasto",
+          items: [
+            { id: "p-terra", name: "Antipasto di terra", subtitle: "Salumi e formaggi stagionati della tradizione", description: "Selezione di salumi e formaggi stagionati, accompagnati da assaggi della tradizione.", art: "tagliere" }
+          ]
+        },
+        {
+          category: "Primi",
+          items: [
+            { id: "p-minestra", name: "Minestra di Natale", subtitle: "Verdure invernali in brodo di gallina", description: "Verdure invernali cotte lentamente in brodo di gallina, per il grande classico delle feste.", art: "minestra" },
+            { id: "p-tortellini", name: "Tortellini in brodo", subtitle: "Fumanti, con formaggio stagionato a parte", description: "Serviti fumanti in brodo di gallina caldo e ristretto, con formaggio stagionato grattugiato a parte.", art: "paccheri" }
+          ]
+        },
+        {
+          category: "Secondo",
+          items: [
+            { id: "p-agnello", name: "Agnello al forno con patate e piselli", subtitle: "Al forno, con patate dorate e piselli dolci", description: "Cotto lentamente al forno fino a restare tenero, con patate dorate, piselli dolci e un profumo di erbe aromatiche.", art: "arrosto" }
+          ]
+        },
+        {
+          category: "A chiudere",
+          items: [
+            { id: "p-castagne", name: "Castagne al forno", subtitle: "Calde a tavola, per il rito di fine pranzo", description: "Cotte al forno e servite calde a tavola, per il classico rito della fine del pranzo.", art: "patate" },
+            { id: "p-frutta", name: "Frutta di stagione", subtitle: "Selezione fresca per rinfrescare il palato", description: "Selezione fresca per rinfrescare il palato.", art: "insalataMista" },
+            { id: "p-fruttasecca", name: "Selezione di frutta secca", subtitle: "Da sgusciare con calma tra una chiacchiera e l'altra", description: "Misto classico delle feste da sgusciare con calma tra una chiacchiera e l'altra.", art: "roccoco" },
+            { id: "p-dolci", name: "Dolci della tradizione", subtitle: "I classici natalizi napoletani", description: "I dolci classici del Natale napoletano: tanti, da assaggiare uno dopo l'altro.", art: "struffoli" },
+            { id: "p-caffe", name: "Caff\u00e8 espresso", subtitle: "Servito caldo a fine pasto", description: "Servito caldo a fine pasto.", art: "roccoco" },
+            { id: "p-amaro", name: "Amaro", subtitle: "Selezione di digestivi della casa", description: "Selezione di digestivi della casa.", art: "roccoco" }
+          ]
+        }
+      ]
+    };
+
+    let currentMenu = 'vigilia';
+
+    function createGoldParticles() {
+      const container = document.getElementById('particlesContainer');
+      const count = 20;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'gold-particle';
+        const size = Math.random() * 5 + 2.5;
+        p.style.width = `${size}px`;
+        p.style.height = `${size}px`;
+        p.style.left = `${Math.random() * 100}vw`;
+        p.style.animationDuration = `${Math.random() * 12 + 11}s`;
+        p.style.animationDelay = `${Math.random() * -14}s`;
+        container.appendChild(p);
+      }
+    }
+
+    let switching = false;
+    function switchMenu(type) {
+      if (type === currentMenu || switching) return;
+      const dir = type === 'pranzo' ? 1 : -1;
+      const btn = document.getElementById(type === 'pranzo' ? 'btnPranzo' : 'btnVigilia');
+      document.getElementById('btnVigilia').classList.toggle('active', type === 'vigilia');
+      document.getElementById('btnPranzo').classList.toggle('active', type === 'pranzo');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        currentMenu = type;
+        renderMenu(false);
+        return;
+      }
+      switching = true;
+      if (navigator.vibrate) navigator.vibrate(15);
+      burstFrom(btn);
+      runSweep();
+      const scenes = document.querySelectorAll('#menuContainer .dish-scene');
+      scenes.forEach((el, i) => {
+        el.style.setProperty('--i', Math.min(i, 8));
+        el.style.setProperty('--dir', dir);
+        el.classList.add('out');
+      });
+      const wait = 380 + Math.min(scenes.length - 1, 8) * 35 + 60;
+      setTimeout(() => {
+        currentMenu = type;
+        renderMenu(true, dir);
+        switching = false;
+      }, wait);
+    }
+
+    function burstFrom(el) {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const colors = ['#ebd48c', '#f4e09b', '#fff3d1', '#d4af37', '#e0525f'];
+      for (let i = 0; i < 26; i++) {
+        const sp = document.createElement('span');
+        sp.className = 'spark';
+        const a = Math.random() * 6.2832, d = 50 + Math.random() * 110, size = 3 + Math.random() * 4;
+        const c = colors[i % colors.length];
+        sp.style.cssText = `left:${cx}px;top:${cy}px;width:${size}px;height:${size}px;background:${c};box-shadow:0 0 8px 1px ${c};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px`;
+        sp.addEventListener('animationend', () => sp.remove());
+        document.body.appendChild(sp);
+      }
+    }
+
+    function runSweep() {
+      const sw = document.getElementById('sweep');
+      sw.classList.remove('run');
+      void sw.offsetWidth;
+      sw.classList.add('run');
+    }
+
+    function renderMenu(animate, dir) {
+      const container = document.getElementById('menuContainer');
+      const sections = MENU_DATA[currentMenu];
+      let idx = 0;
+
+      container.innerHTML = sections.map((section, si) => `
+        <section>
+          <div class="flex items-center gap-3 mb-4 px-1">
+            <h2 class="font-serif-display text-2xl sm:text-3xl font-semibold text-[#ebd48c] tracking-wide ${animate ? 'title-in' : ''}" style="animation-delay:${si * 120}ms">${section.category}</h2>
+            <div class="flex-1 h-px bg-gradient-to-r from-amber-400/45 to-transparent"></div>
+          </div>
+
+          <div class="space-y-4">
+            ${section.items.map(item => `
+              <div class="dish-scene ${animate ? 'in' : ''}" data-id="${item.id}" style="--i:${Math.min(idx++, 8)};--dir:${dir || 1}">
+                <div class="dish-card" id="card-${item.id}">
+
+                  <!-- FRONT -->
+                  <div class="dish-face dish-front px-5 py-4 sm:px-6">
+                    <div class="flex items-center justify-between gap-4">
+                      <div class="min-w-0">
+                        <h3 class="font-serif-display text-2xl sm:text-[1.7rem] font-semibold text-[#13241d] leading-snug">
+                          ${item.name}
+                        </h3>
+                        <p class="text-xs sm:text-sm text-[#4a5952] mt-0.5 line-clamp-1 font-normal">
+                          ${item.subtitle}
+                        </p>
+                      </div>
+
+                      <div class="shrink-0 w-9 h-9 rounded-full bg-[#152e24]/8 border border-amber-600/30 flex items-center justify-center text-[#7a1f2b]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- BACK: 3D Pop-up Plate -->
+                  <div class="dish-face dish-back">
+                    <div class="plate-stage">
+                      <div class="plate-3d">
+                        ${item.photo ? `<img src="${item.photo}" alt="${item.name}" class="plate-photo" loading="lazy" decoding="async" />` : renderPlateSVG(item.art)}
+                      </div>
+                    </div>
+
+                    <div class="text-center max-w-sm px-2">
+                      <h3 class="font-serif-display text-2xl font-semibold text-[#f7eed9] leading-tight">
+                        ${item.name}
+                      </h3>
+                      <p class="text-xs sm:text-sm text-emerald-100/80 mt-1.5 leading-relaxed font-light">
+                        ${item.description}
+                      </p>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `).join('');
+
+      attachCardInteractions();
+    }
+
+    function attachCardInteractions() {
+      document.querySelectorAll('.dish-scene').forEach(scene => {
+        const card = scene.querySelector('.dish-card');
+        const plate = scene.querySelector('.plate-3d');
+        let startX = 0;
+        let currentDeltaX = 0;
+        let isDragging = false;
+        let hasMoved = false;
+
+        const onPointerDown = (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          isDragging = true;
+          hasMoved = false;
+          startX = e.clientX;
+          currentDeltaX = 0;
+          card.classList.add('is-dragging');
+        };
+
+        const onPointerMove = (e) => {
+          if (!isDragging) return;
+          currentDeltaX = e.clientX - startX;
+          if (Math.abs(currentDeltaX) > 6) {
+            hasMoved = true;
+          }
+          const baseAngle = card.classList.contains('is-flipped') ? 180 : 0;
+          const rotateDelta = Math.max(-75, Math.min(75, currentDeltaX * 0.45));
+          card.style.transform = `rotateY(${baseAngle + rotateDelta}deg)`;
+        };
+
+        const onPointerUp = () => {
+          if (!isDragging) return;
+          isDragging = false;
+          card.classList.remove('is-dragging');
+          card.style.transform = '';
+
+          if (Math.abs(currentDeltaX) > 42 || !hasMoved) {
+            card.classList.toggle('is-flipped');
+          }
+        };
+
+        // Subtle 3D parallax on revealed plate
+        scene.addEventListener('pointermove', (e) => {
+          if (!card.classList.contains('is-flipped') || isDragging) return;
+          const rect = scene.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          plate.style.transform = `translateZ(26px) scale(1.04) rotateX(${-y * 14}deg) rotateY(${x * 14}deg)`;
+        });
+
+        scene.addEventListener('pointerleave', () => {
+          if (card.classList.contains('is-flipped')) {
+            plate.style.transform = '';
+          }
+        });
+
+        scene.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+        scene.addEventListener('pointercancel', onPointerUp);
+      });
+    }
+
+    function createLights() {
+      const box = document.getElementById('lights');
+      const n = window.innerWidth < 500 ? 10 : 18;
+      const colors = ['#ebd48c', '#e0525f', '#fff3d1', '#6fcf8a'];
+      for (let i = 0; i < n; i++) {
+        const b = document.createElement('span');
+        b.className = 'bulb';
+        b.style.left = `${((i + 0.5) / n) * 100}%`;
+        b.style.top = `${5 + 7 * Math.sin(Math.PI * (((i % 5) + 0.5) / 5))}px`;
+        b.style.color = colors[i % colors.length];
+        b.style.animationDelay = `${(i * 0.37) % 3}s`;
+        box.appendChild(b);
+      }
+    }
+
+    function initSnow() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const canvas = document.getElementById('snowCanvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, flakes = [], last = 0;
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const n = Math.round(Math.min(45, w / 11));
+        flakes = Array.from({ length: n }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          r: Math.random() * 1.8 + 0.8, vy: Math.random() * 0.5 + 0.25,
+          sway: Math.random() * 20 + 8, ph: Math.random() * 6.28,
+          a: Math.random() * 0.4 + 0.35
+        }));
+      }
+      function frame(t) {
+        requestAnimationFrame(frame);
+        if (t - last < 33) return;
+        last = t;
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.ph += 0.012;
+          if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(255,255,255,${f.a})`;
+          ctx.arc(f.x + Math.sin(f.ph) * f.sway, f.y, f.r, 0, 6.2832);
+          ctx.fill();
+        }
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      requestAnimationFrame(frame);
+    }
+
+    // Music box "Astro del ciel" (public domain), synthesized, off by default
+    const N = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46 };
+    const MELODY = [
+      ['G4',3],['A4',1],['G4',2],['E4',6], ['G4',3],['A4',1],['G4',2],['E4',6],
+      ['D5',4],['D5',2],['B4',6], ['C5',4],['C5',2],['G4',6],
+      ['A4',4],['A4',2],['C5',3],['B4',1],['A4',2], ['G4',3],['A4',1],['G4',2],['E4',6],
+      ['A4',4],['A4',2],['C5',3],['B4',1],['A4',2], ['G4',3],['A4',1],['G4',2],['E4',6],
+      ['D5',4],['D5',2],['F5',3],['D5',1],['B4',2], ['C5',6],['E5',6],
+      ['C5',3],['G4',1],['E4',2],['G4',3],['F4',1],['D4',2], ['C4',12]
+    ];
+    let audioCtx = null, musicOn = false, musicTimer = null;
+
+    function playNote(freq, t, dur) {
+      const g = audioCtx.createGain();
+      g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.16, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur * 1.8, 0.9));
+      [[freq, 'sine', 1], [freq * 2, 'triangle', 0.35]].forEach(([f, type, vol]) => {
+        const o = audioCtx.createOscillator();
+        const og = audioCtx.createGain();
+        o.type = type; o.frequency.value = f; og.gain.value = vol;
+        o.connect(og); og.connect(g);
+        o.start(t); o.stop(t + Math.max(dur * 1.8, 0.9) + 0.05);
+      });
+    }
+
+    function playMelody() {
+      if (!musicOn) return;
+      const eighth = 0.3;
+      let t = audioCtx.currentTime + 0.1;
+      MELODY.forEach(([n, d]) => { playNote(N[n], t, d * eighth); t += d * eighth; });
+      musicTimer = setTimeout(playMelody, (t - audioCtx.currentTime + 2.5) * 1000);
+    }
+
+    function setMusic(on) {
+      musicOn = on;
+      const btn = document.getElementById('musicBtn');
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', String(on));
+      clearTimeout(musicTimer);
+      if (on) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioCtx.resume();
+        playMelody();
+      } else if (audioCtx) {
+        audioCtx.suspend();
+      }
+    }
+
+    function toggleMusic() { setMusic(!musicOn); }
+    document.addEventListener('visibilitychange', () => { if (document.hidden && musicOn) setMusic(false); });
+
+    function scrollToMenu() {
+      document.querySelector('main').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    window.onload = function () {
+      createGoldParticles();
+      createLights();
+      initSnow();
+      renderMenu(false);
+    };
+  </script>
+</body>
+</html>
