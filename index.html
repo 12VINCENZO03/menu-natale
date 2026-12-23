@@ -268,7 +268,26 @@
     .music-btn .slash { transition: opacity 0.2s; }
     .music-btn.on .slash { opacity: 0; }
 
+    /* Suspense panel for the locked lunch menu */
+    .lock-panel {
+      position: relative; text-align: center; padding: 2.4rem 1.4rem 2rem; border-radius: 1.5rem; cursor: default;
+      background:
+        linear-gradient(160deg, #163026 0%, #0d1d17 100%) padding-box,
+        linear-gradient(135deg, #f4e09b 0%, #b8901f 35%, #f2dc91 65%, #c9a227 100%) border-box;
+      border: 2px solid transparent;
+      box-shadow: 0 24px 48px -14px rgba(0, 0, 0, 0.72), 0 0 40px rgba(212, 175, 55, 0.18);
+    }
+    .lock-ico { width: 84px; height: 84px; margin: 0 auto 1.2rem; animation: lockPulse 2.2s ease-in-out infinite; filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.5)); }
+    @keyframes lockPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    .count-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.55rem; max-width: 20rem; margin: 1.6rem auto 0; }
+    .count-box { border: 1px solid rgba(212, 175, 55, 0.55); border-radius: 0.9rem; padding: 0.7rem 0.2rem 0.5rem; background: rgba(8, 21, 16, 0.6); }
+    .count-num { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 2.1rem; line-height: 1; color: #ebd48c; font-variant-numeric: tabular-nums; }
+    .count-lbl { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(250, 246, 239, 0.7); margin-top: 0.35rem; }
+    .lock-mini { display: none; }
+    .is-locked .lock-mini { display: inline-block; }
+
     @media (prefers-reduced-motion: reduce) {
+      .lock-ico { animation: none; }
       .bulb, .gold-particle, .bounce-y, .twinkle, .title-in, .dish-scene.in, .dish-scene.out, #sweep, .spark { animation: none; }
     }
   </style>
@@ -344,7 +363,7 @@
         class="menu-toggle-btn flex-1 py-3 px-2.5 rounded-xl text-emerald-100/80 border border-transparent flex flex-col items-center justify-center hover:text-white"
       >
         <span class="text-sm font-medium leading-tight">Pranzo di Natale</span>
-        <span class="text-[11px] text-emerald-200/65 mt-0.5 font-light">25 Dicembre</span>
+        <span class="text-[11px] text-emerald-200/65 mt-0.5 font-light flex items-center gap-1"><svg id="lockMini" class="lock-mini w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>25 Dicembre</span>
       </button>
     </div>
 
@@ -716,8 +735,70 @@
       sw.classList.add('run');
     }
 
+    // Il pranzo si sblocca a mezzanotte del 25 dicembre (ora italiana, UTC+1)
+    const UNLOCK_AT = new Date('2026-12-25T00:00:00+01:00').getTime();
+    function isLocked() { return Date.now() < UNLOCK_AT; }
+
+    function lockPanelHTML(animate, dir) {
+      return `
+        <div class="dish-scene lock-panel ${animate ? 'in' : ''}" style="--i:0;--dir:${dir || 1}">
+          <svg class="lock-ico" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f4e09b"/><stop offset="50%" stop-color="#c9a227"/><stop offset="100%" stop-color="#f2dc91"/></linearGradient></defs>
+            <path d="M20 28v-7a12 12 0 0 1 24 0v7" stroke="url(#lg)" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="12" y="28" width="40" height="28" rx="6" fill="#12301f" stroke="url(#lg)" stroke-width="3.5"/>
+            <circle cx="32" cy="41" r="4" fill="url(#lg)"/><rect x="30.3" y="43" width="3.4" height="8" rx="1.5" fill="url(#lg)"/>
+          </svg>
+          <p class="uppercase tracking-[0.35em] text-[11px] text-[#ebd48c]/85 mb-3">Pranzo di Natale</p>
+          <h2 class="font-serif-display text-3xl sm:text-4xl font-semibold text-[#faf6ef] leading-tight">Qualcosa di buono<br/>sta cuocendo…</h2>
+          <div class="gold-divider w-32 mx-auto my-5"></div>
+          <p class="font-serif-display italic text-xl sm:text-2xl text-[#faf6ef]/90 leading-snug">e il pranzo è ancora un segreto.<br/>Si svela a mezzanotte.</p>
+          <div class="count-grid" id="countGrid" aria-live="off">
+            <div class="count-box"><div class="count-num" id="cdD">0</div><div class="count-lbl">giorni</div></div>
+            <div class="count-box"><div class="count-num" id="cdH">00</div><div class="count-lbl">ore</div></div>
+            <div class="count-box"><div class="count-num" id="cdM">00</div><div class="count-lbl">minuti</div></div>
+            <div class="count-box"><div class="count-num" id="cdS">00</div><div class="count-lbl">secondi</div></div>
+          </div>
+        </div>`;
+    }
+
+    function updateCountdown() {
+      const el = document.getElementById('cdD');
+      if (!el) return;
+      let t = Math.max(0, Math.floor((UNLOCK_AT - Date.now()) / 1000));
+      const dd = Math.floor(t / 86400); t -= dd * 86400;
+      const hh = Math.floor(t / 3600); t -= hh * 3600;
+      const mm = Math.floor(t / 60), ss = t - mm * 60;
+      const p = (n) => String(n).padStart(2, '0');
+      el.textContent = dd;
+      document.getElementById('cdH').textContent = p(hh);
+      document.getElementById('cdM').textContent = p(mm);
+      document.getElementById('cdS').textContent = p(ss);
+    }
+
+    let wasLocked = true;
+    function lockTick() {
+      const locked = isLocked();
+      document.body.classList.toggle('is-locked', locked);
+      if (locked) { updateCountdown(); return; }
+      if (wasLocked) {
+        wasLocked = false;
+        if (window.setSnowDense) window.setSnowDense(false);
+        if (currentMenu === 'pranzo') {
+          burstFrom(document.getElementById('btnPranzo'));
+          runSweep();
+          renderMenu(true, 1);
+        }
+      }
+    }
+
     function renderMenu(animate, dir) {
       const container = document.getElementById('menuContainer');
+      if (window.setSnowDense) window.setSnowDense(currentMenu === 'pranzo' && isLocked());
+      if (currentMenu === 'pranzo' && isLocked()) {
+        container.innerHTML = lockPanelHTML(animate, dir);
+        updateCountdown();
+        return;
+      }
       const sections = MENU_DATA[currentMenu];
       let idx = 0;
 
@@ -784,6 +865,7 @@
     function attachCardInteractions() {
       document.querySelectorAll('.dish-scene').forEach(scene => {
         const card = scene.querySelector('.dish-card');
+        if (!card) return;
         const plate = scene.querySelector('.plate-3d');
         let startX = 0;
         let currentDeltaX = 0;
@@ -862,11 +944,12 @@
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const canvas = document.getElementById('snowCanvas');
       const ctx = canvas.getContext('2d');
-      let w = 0, h = 0, flakes = [], last = 0;
+      let w = 0, h = 0, flakes = [], last = 0, dense = false;
       function resize() {
         w = canvas.width = window.innerWidth;
         h = canvas.height = window.innerHeight;
-        const n = Math.round(Math.min(45, w / 11));
+        const base = Math.round(Math.min(45, w / 11));
+        const n = dense ? Math.min(90, base * 2) : base;
         flakes = Array.from({ length: n }, () => ({
           x: Math.random() * w, y: Math.random() * h,
           r: Math.random() * 1.8 + 0.8, vy: Math.random() * 0.5 + 0.25,
@@ -891,6 +974,7 @@
       }
       resize();
       window.addEventListener('resize', resize);
+      window.setSnowDense = (v) => { if (v !== dense) { dense = v; resize(); } };
       requestAnimationFrame(frame);
     }
 
@@ -956,6 +1040,9 @@
       createLights();
       initSnow();
       renderMenu(false);
+      wasLocked = isLocked();
+      lockTick();
+      setInterval(lockTick, 1000);
     };
   </script>
 </body>
