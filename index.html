@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menù di Capodanno 2026</title>
+<meta property="og:title" content="Cenone di San Silvestro">
+<meta property="og:description" content="Scopri il menù del 31 dicembre">
+<style>
+:root{--notte:#24070f;--oro:#e8c67a;--crema:#f6efe0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at top,#6a1a2c,var(--notte) 65%) fixed;background-color:var(--notte);color:var(--crema);font-family:"Cormorant Garamond",Georgia,serif;text-align:center;padding:0 16px 90px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+.pill{border:1px solid var(--oro);border-radius:40px;padding:12px 26px;color:var(--oro);font-size:1.15rem;margin-top:18px}
+.maiu{color:var(--oro);letter-spacing:.3em;text-transform:uppercase;font-size:.8rem}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;transition:opacity .5s}
+.pag{max-width:520px;margin:0 auto;position:relative;z-index:1}
+.luci{position:absolute;top:0;left:0;right:56px;display:flex;justify-content:space-between;border-top:1px solid rgba(232,198,122,.45)}
+.luci i{width:10px;height:14px;margin-top:4px;border-radius:50%;background:var(--l,#e8c67a);box-shadow:0 0 12px 3px var(--l,#e8c67a);animation:brilla 1.8s ease-in-out infinite}
+.luci i:nth-child(3n+2){--l:#ff6f61;animation-delay:.6s}
+.luci i:nth-child(3n){--l:#6fe3b0;animation-delay:1.2s}
+@keyframes brilla{50%{opacity:.3}}
+.intro{text-shadow:0 0 6px #24070f,0 0 14px #24070f;position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.frase{font-size:clamp(2rem,9vw,2.8rem);font-style:italic;line-height:1.2;margin:22px 0 40px}
+#conto{color:var(--oro);font-size:1.7rem;font-variant-numeric:tabular-nums;margin-top:8px}
+.scorri{margin-top:56px;color:var(--crema);text-decoration:none;font-size:1.1rem}
+.scorri span{display:block;color:var(--oro);font-size:1.8rem;animation:giu 1.6s ease-in-out infinite}
+.tocca{margin-top:30px;color:var(--oro);font-size:1.15rem;animation:batti 1.4s ease-in-out infinite}
+@keyframes batti{50%{opacity:.45;transform:scale(1.05)}}
+#audio{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid rgba(232,198,122,.5);background:rgba(36,7,15,.8)}
+@keyframes giu{50%{transform:translateY(8px)}}
+h1{font-size:2.6rem;font-weight:400;font-style:italic;line-height:1.1;padding-top:30px}
+h2{color:var(--oro);font-weight:400;font-size:.95rem;letter-spacing:.35em;text-transform:uppercase;margin:38px 0 16px}
+.griglia{display:flex;flex-wrap:wrap;justify-content:center;gap:20px 12px}
+.piatto{width:calc(50% - 6px);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:1.15rem;line-height:1.2}
+.tondo{position:relative;width:100%;max-width:170px;aspect-ratio:1;border-radius:50%;border:2px solid rgba(232,198,122,.6);display:flex;align-items:center;justify-content:center;background:#3d0f1b;transition:transform .25s}
+.emo{font-size:3.6rem}
+.piatto:active .tondo{transform:scale(.93) rotate(-4deg)}
+.fatto .tondo::after{content:"✓";position:absolute;right:4px;bottom:4px;width:38px;height:38px;line-height:38px;border-radius:50%;background:var(--oro);color:var(--notte);font-size:1.4rem}
+.gioco{margin-top:64px;padding-top:36px;border-top:1px solid rgba(232,198,122,.35)}
+.gioco h3{font-size:1.9rem;font-weight:400;font-style:italic}
+#bott,#bisc{font-size:5rem;display:block;margin:10px auto 0}
+.scossa{animation:scossa .35s}
+@keyframes scossa{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+#livello{height:8px;max-width:220px;margin:14px auto;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}
+#livello i{display:block;height:100%;width:0;background:var(--oro);transition:width .2s}
+#sorte{font-size:1.4rem;font-style:italic;max-width:320px;margin:14px auto;min-height:3em}
+.barra{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(36,7,15,.94);border-top:1px solid rgba(232,198,122,.4);z-index:4;font-size:1.05rem}
+.barra div{height:5px;max-width:320px;margin:7px auto 0;background:rgba(255,255,255,.12);border-radius:5px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--oro);transition:width .4s}
+dialog{margin:auto;width:min(90vw,380px);border:1px solid var(--oro);border-radius:20px;background:#3d0f1b;color:var(--crema);text-align:center;padding:24px 20px}
+dialog::backdrop{background:rgba(18,3,7,.86)}
+dialog[open]{animation:su .3s}
+@keyframes su{from{opacity:0;transform:scale(.85)}}
+#gEmo{font-size:7rem}
+#gNome{font-size:1.7rem;font-weight:400}
+#gBatt{font-style:italic;font-size:1.2rem;opacity:.85;margin-top:8px}
+.rivela{transition:opacity .7s,transform .7s}
+.nascosto{opacity:0;transform:translateY(28px)}
+@media (prefers-reduced-motion:reduce){canvas{display:none}html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+<style>.tondo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}#gEmo{font-size:0}#gEmo img{width:100%;height:auto;max-height:48vh;object-fit:cover;border-radius:14px;margin-bottom:14px}#audio .no,#audio.muto .onde{display:none}#audio.muto .no{display:inline}#bott,#bisc{font-size:6.5rem;line-height:1.2}</style></head>
+<body>
+<button id="audio" aria-label="Spegni i suoni"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#e8c67a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="onde" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="no" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+<div class="pag">
+<div class="intro">
+<div class="luci" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="maiu">31 dicembre 2026</p>
+<div class="frase">L’anno sta per finire,<br>la tavola è pronta.</div>
+<div id="quanto">Mancano al 2027</div>
+<div id="conto"></div>
+<a class="scorri" href="#menu">Scorri per vedere il menù<span aria-hidden="true">↓</span></a>
+<p class="tocca"> Clicca sullo schermo… vedi cosa succede</p>
+</div>
+<main id="menu" style="text-shadow:0 1px 8px #24070f,0 0 4px #24070f">
+<h1>Cenone di<br>San Silvestro</h1>
+<p style="margin-top:12px;font-size:1.15rem">Tocca un piatto per scoprirlo</p>
+<div id="portate"></div>
+<section class="gioco rivela">
+<h3>Stappa lo spumante</h3>
+<button id="bott" aria-label="Agita la bottiglia">🍾</button>
+<div id="livello"><i></i></div>
+<p id="stato" aria-live="polite">Tocca la bottiglia per agitarla</p>
+</section>
+<section class="gioco rivela">
+<h3>Il biscotto della fortuna</h3>
+<button id="bisc" aria-label="Apri il biscotto">🥠</button>
+<p id="sorte" aria-live="polite">Toccalo e scopri il tuo 2027</p>
+<button class="pill" id="altro" hidden>Un altro biscotto</button>
+</section>
+</main>
+</div>
+<div class="barra" hidden><span id="punti"></span><div><i id="pieno"></i></div></div>
+<dialog id="scheda">
+<div id="gEmo" aria-hidden="true"></div>
+<h4 id="gNome"></h4><p id="gBatt"></p>
+<button class="pill" id="assaggia"></button><br>
+<button class="pill" id="chiudi" style="border:0">Chiudi</button>
+</dialog>
+<canvas id="fuochi" aria-hidden="true"></canvas>
+<script>
+const $=id=>document.getElementById(id);
+const menu=[
+["Antipasti",[["Frittura all’italiana","","Sparisce prima ancora di arrivare in tavola."],["Tartine gelatinate","","Tremolano, ma non hanno paura di nessuno."],["Salmone affumicato con crostini","","L’elegante della serata."],["Insalata di mare","","L’unico tuffo di dicembre."],["Polipetti affogati","","Otto braccia, zero possibilità di scappare."],["Polpettine di pescato","","Una tira l’altra: contarle è vietato."]]],
+["Primo",[["Spaghetti alle vongole macchiati","","Il momento in cui a tavola cala il silenzio."]]],
+["Secondi",[["Frittura di gamberi e calamari","","Chi prende l’ultimo calamaro sparecchia."],["Baccalà con papaccelle","","Tradizione pura, senza discussioni."],["Trancetti di spada grigliati","","Per chi dice: io mi tengo leggero."]]],
+["Contorni",[["Broccoli di Natale","","Sono tornati, a grande richiesta."],["Carciofi gratinati","","Crosticina sopra, cuore tenero sotto."],["Insalata di rinforzo","","Rinforza da Natale a Capodanno."],["Insalata russa","","C’è sempre posto per un altro cucchiaio."]]]
+];
+const piatti=[];
+$("portate").innerHTML=menu.map(([titolo,lista])=>'<section class="rivela"><h2>'+titolo+'</h2><div class="griglia">'+lista.map(([n,e,b])=>'<button class="piatto" data-i="'+(piatti.push({n,e,b})-1)+'"><span class="tondo"><img src="foto/'+(piatti.length-1)+'.jpg" alt="" width="600" height="600"></span><span>'+n+'</span></button>').join('')+'</div></section>').join('');
+const leggi=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const salva=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+// suoni (partono solo dopo un tocco)
+let ac=null, muto=false, rumore=null;
+function sveglia(){
+  const A=window.AudioContext||window.webkitAudioContext; if(!A)return;
+  if(!ac){ac=new A(); rumore=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
+    const d=rumore.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(ac.state!=="running")ac.resume();
+}
+function colpo(t,dur,tipo,freq,vol){
+  const s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+  s.buffer=rumore; f.type=tipo; f.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  s.connect(f).connect(g).connect(ac.destination); s.start(t,Math.random()*.4); s.stop(t+dur);
+}
+function botto(){
+  if(!ac||muto)return; const t=ac.currentTime;
+  colpo(t,.55,"lowpass",500+Math.random()*500,.6);
+  const o=ac.createOscillator(), g=ac.createGain();
+  o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(40,t+.3);
+  g.gain.setValueAtTime(.5,t); g.gain.exponentialRampToValueAtTime(.001,t+.35);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+.4);
+  for(let i=0;i<10;i++)colpo(t+.18+Math.random()*.6,.04,"highpass",2500,.12);
+}
+function fischio(dur){
+  if(!ac||muto)return; const t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+  o.frequency.setValueAtTime(400,t); o.frequency.exponentialRampToValueAtTime(1600,t+dur);
+  g.gain.setValueAtTime(.001,t); g.gain.exponentialRampToValueAtTime(.12,t+dur*.8); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur);
+}
+$("audio").onclick=()=>{muto=!muto; $("audio").classList.toggle("muto",muto);
+  $("audio").setAttribute("aria-label",muto?"Accendi i suoni":"Spegni i suoni")};
+document.addEventListener("click",sveglia,true);
+
+// fuochi
+const calmo=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const c=$("fuochi"), x=c.getContext("2d"); let p=[], razzi=[], ultimo=0, primo=true;
+const misura=()=>{c.width=innerWidth;c.height=innerHeight}; addEventListener("resize",misura); misura();
+const colori=["#e8c67a","#fff1c9","#ff6f61","#ffb347","#6fe3b0","#ff8ad8"];
+function scoppio(cx=Math.random()*c.width, cy=Math.random()*c.height*.55, suono=true){
+  if(suono)botto();
+  if(calmo)return;
+  const col=colori[Math.floor(Math.random()*colori.length)], col2=colori[Math.floor(Math.random()*colori.length)];
+  for(let i=0;i<90;i++){const a=Math.random()*Math.PI*2, v=i<60?3+Math.random()*1.8:Math.random()*2.5;
+    p.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:1,col:i<60?col:col2});}
+}
+function raffica(n,passo=170){for(let i=0;i<n;i++)setTimeout(()=>scoppio(c.width*(.1+Math.random()*.8),c.height*(.08+Math.random()*.6)),i*passo)}
+function razzo(tx,ty){razzi.push({x:tx,y:c.height,ty,v:(c.height-ty)/60})}
+const fine=new Date("2027-01-01T00:00:00+01:00").getTime();
+function giro(ora){
+  if(scrollY<innerHeight*.5&&ora-ultimo>(Date.now()>=fine?250:1300)){scoppio(undefined,undefined,false);ultimo=ora}
+  x.globalCompositeOperation="destination-out";x.globalAlpha=1;x.fillStyle="rgba(0,0,0,.28)";x.fillRect(0,0,c.width,c.height);
+  x.globalCompositeOperation="lighter";
+  for(const r of razzi){r.y-=r.v;x.fillStyle="#fff1c9";x.fillRect(r.x-2,r.y,4,10)}
+  razzi=razzi.filter(r=>r.y>r.ty);
+  p=p.filter(q=>q.t>0);
+  for(const q of p){q.x+=q.vx;q.y+=q.vy;q.vx*=.975;q.vy=q.vy*.975+.04;q.t-=.013;
+    x.globalAlpha=Math.max(q.t,0);x.fillStyle=q.col;x.fillRect(q.x,q.y,3,3)}
+  requestAnimationFrame(giro);
+}
+if(!calmo)requestAnimationFrame(giro);
+addEventListener("scroll",()=>{c.style.opacity=scrollY>innerHeight*.5?.3:1},{passive:true});
+addEventListener("click",e=>{
+  if(e.target.closest("button,a,dialog")||scrollY>innerHeight*.5)return;
+  if(primo){
+    primo=false; const t=document.querySelector(".tocca"); t.textContent="Aspetta…"; fischio(1.3);
+    if(!calmo)razzo(c.width/2,c.height*.28);
+    setTimeout(()=>{scoppio(c.width/2,c.height*.28); raffica(14); t.textContent="BOOM! Clicca ancora"},1350);
+    return;
+  }
+  scoppio(e.clientX,e.clientY); raffica(2,220);
+});
+
+// countdown
+function conto(){
+  const s=Math.floor((fine-Date.now())/1000);
+  if(s<=0){$("quanto").textContent="Auguri a tutti!";$("conto").textContent="Buon 2027";return}
+  $("conto").textContent=Math.floor(s/86400)+"g  "+Math.floor(s%86400/3600)+"h  "+Math.floor(s%3600/60)+"m  "+(s%60)+"s";
+  setTimeout(conto,1000);
+}
+conto();
+
+// piatti
+const tot=piatti.length, presi=new Set(leggi("capodanno-assaggi",[])), bott=[...document.querySelectorAll(".piatto")];
+let scelto=0;
+function aggiorna(){
+  bott.forEach(b=>b.classList.toggle("fatto",presi.has(piatti[b.dataset.i].n)));
+  const n=bott.filter(b=>b.classList.contains("fatto")).length;
+  $("punti").textContent=n===tot?" Campione del cenone!":"Piatti assaggiati: "+n+" su "+tot;
+  $("pieno").style.width=n/tot*100+"%";
+}
+function bottone(){$("assaggia").textContent=presi.has(piatti[scelto].n)?"✓ Assaggiato (annulla)":"L’ho assaggiato"}
+bott.forEach(b=>b.onclick=()=>{
+  scelto=b.dataset.i; const d=piatti[scelto];
+  $("gEmo").innerHTML=bott[scelto].querySelector("img").outerHTML; $("gNome").textContent=d.n; $("gBatt").textContent=d.b; bottone(); $("scheda").showModal();
+});
+$("assaggia").onclick=()=>{
+  const n=piatti[scelto].n, nuovo=!presi.has(n);
+  nuovo?presi.add(n):presi.delete(n); salva("capodanno-assaggi",[...presi]); aggiorna(); bottone();
+  if(nuovo){$("scheda").close(); const r=bott[scelto].getBoundingClientRect(); scoppio(r.left+r.width/2,r.top+r.height/3);
+    if(presi.size===tot)raffica(16)}
+};
+$("chiudi").onclick=()=>$("scheda").close();
+aggiorna();
+
+// spumante
+let scosse=0;
+$("bott").onclick=()=>{
+  const b=$("bott"); b.classList.remove("scossa"); void b.offsetWidth; b.classList.add("scossa");
+  if(scosse>=8){scosse=0;b.textContent="🍾";$("stato").textContent="Di nuovo! Agita"}
+  else if(++scosse===8){b.textContent="🥂";$("stato").textContent="POP! Cin cin a tutti!";
+    raffica(14,150)}
+  else $("stato").textContent=scosse<5?"Ancora…":"Sta per saltare il tappo!";
+  $("livello").firstElementChild.style.width=scosse/8*100+"%";
+};
+
+// biscotto
+const sorti=["Nel 2027 un progetto che rimandi da tempo prenderà il volo.","Arriverà una bella notizia quando meno te l’aspetti.","Un viaggio ti aspetta: tieni pronta la valigia.","Quest’anno avrai ragione tu. Almeno una volta.","Qualcuno ti offrirà una cena. Accetta subito.","La fortuna bussa: stavolta apri la porta.","Un vecchio amico tornerà a farsi vivo.","Nel 2027 riderai fino alle lacrime, e più di una volta.","Troverai soldi in una giacca che non metti da mesi.","La dieta comincerà lunedì. Quale lunedì non si sa.","Un piccolo coraggio ti porterà una grande soddisfazione.","Il parcheggio sotto casa sarà tuo più spesso del solito.","Una porta chiusa ne farà aprire una migliore.","Dirai un sì che cambierà il tuo anno.","A tombola vincerai… prima o poi.","Il 2027 ti porterà una sorpresa con il tuo nome sopra.","Smetterai di dire «domani» e comincerai davvero.","Riceverai un messaggio che aspettavi da un po’.","Quest’anno il coraggio ti starà benissimo.","Una risata improvvisa ti salverà una giornata storta.","Scoprirai un talento che non sapevi di avere.","Il tuo portafoglio ringrazierà: entrate in arrivo.","Farai una foto che guarderai per anni.","Qualcuno parla bene di te proprio adesso.","Nel 2027 troverai il tempo per quello che ami.","Una decisione presa di pancia si rivelerà giusta.","Il semaforo diventerà verde quando andrai di fretta.","Conoscerai una persona che ti cambierà l’umore.","Un desiderio piccolo si avvererà molto presto.","Quest’anno dormirai di più. Forse. Non contarci.","Ti faranno un complimento da ricordare.","La pazienza di questi mesi sarà ripagata.","Un invito inatteso: di’ di sì.","Cucinerai qualcosa di memorabile, nel bene o nel male.","Ritroverai una cosa persa quando smetterai di cercarla.","Il mare ti aspetta, e sarà più bello del solito.","Un errore ti porterà in un posto migliore.","Avrai una notizia da festeggiare prima dell’estate.","Qualcuno ti dirà grazie, e sul serio.","Il 2027 comincia bene: sei nella stanza giusta."];
+function mostra(i){$("sorte").textContent="«"+sorti[i]+"»";$("altro").hidden=false}
+function pesca(){const i=Math.floor(Math.random()*sorti.length);salva("capodanno-sorte",i);mostra(i);
+  const r=$("bisc").getBoundingClientRect();scoppio(r.left+r.width/2,r.top)}
+$("bisc").onclick=()=>{if($("altro").hidden)pesca()};
+$("altro").onclick=pesca;
+const gia=leggi("capodanno-sorte",null); if(sorti[gia])mostra(gia);
+
+// comparsa allo scorrimento + barra
+if("IntersectionObserver" in window){
+  const oss=new IntersectionObserver(v=>v.forEach(e=>{if(e.isIntersecting){e.target.classList.remove("nascosto");oss.unobserve(e.target)}}),{threshold:.05});
+  document.querySelectorAll(".rivela").forEach(e=>{e.classList.add("nascosto");oss.observe(e)});
+  new IntersectionObserver(v=>{document.querySelector(".barra").hidden=v[0].isIntersecting},{threshold:.3}).observe(document.querySelector(".intro"));
+}else document.querySelector(".barra").hidden=false;
+</script>
+<script>
+(()=>{
+const box=document.querySelector(".luci"); if(!box)return;
+const st=document.createElement("style");
+st.textContent=".luci{display:block;border:0;left:50%;right:auto;transform:translateX(-50%);pointer-events:none}.luci svg{display:block;overflow:visible}.accesa{animation:lampo 2.6s ease-in-out infinite}@keyframes lampo{0%,100%{opacity:1}50%{opacity:.18}}#audio{top:calc(78px + env(safe-area-inset-top))}";
+document.head.appendChild(st);
+const col=[["#ff3b30","#8c0f0a"],["#ffb21e","#8a5200"],["#2fd273","#0b6b35"],["#ffe9ad","#9c8450"]];
+const vetro="M-4 0C-9 6 -8 14 -3.5 20Q0 25 3.5 20C8 14 9 6 4 0Z";
+let largo=0;
+function disegna(){
+  const W=document.documentElement.clientWidth; if(W===largo)return; largo=W; box.style.width=W+"px";
+  const n=Math.max(2,Math.round(W/150)), s=W/n;
+  let defs="", filo="", lampade="", k=0;
+  col.forEach(([c,d],i)=>{defs+=`<radialGradient id="v${i}" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient><radialGradient id="a${i}"><stop offset="0" stop-color="${c}" stop-opacity=".75"/><stop offset=".4" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`});
+  for(let j=0;j<n;j++){
+    const a=j*s, b=a+s;
+    filo+=`M${a} 4Q${a+s/2} 52 ${b} 4`;
+    for(const t of [.1,.32,.55,.78]){
+      const x=a+s*t, y=(1-t)*(1-t)*4+2*(1-t)*t*52+t*t*4, i=k%4, r=((k*37)%31)-15; k++;
+      lampade+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r})"><path d="M0 -1V4" stroke="#1f4a2c" stroke-width="2"/><rect x="-4.5" y="3" width="9" height="8" rx="1.5" fill="#245235"/><path d="M-4.5 6H4.5M-4.5 8.5H4.5" stroke="#4f8a62" stroke-width=".8"/><g transform="translate(0 11)"><path d="${vetro}" fill="${col[i][1]}" opacity=".85"/><g class="accesa" style="animation-delay:-${((k*.71)%2.6).toFixed(2)}s"><circle cy="11" r="26" fill="url(#a${i})"/><path d="${vetro}" fill="url(#v${i})"/></g><ellipse cx="-2.6" cy="8" rx="1.3" ry="4" fill="#fff" opacity=".6" transform="rotate(14 -2.6 8)"/></g></g>`;
+    }
+  }
+  box.innerHTML=`<svg width="${W}" height="70" viewBox="0 0 ${W} 70"><defs>${defs}</defs><path d="${filo}" fill="none" stroke="#1f4a2c" stroke-width="2.6"/><path d="${filo}" fill="none" stroke="#5f9a70" stroke-width=".9" stroke-dasharray="4 5"/>${lampade}</svg>`;
+}
+disegna(); addEventListener("resize",disegna);
+})();
+</script>
+<script>
+(()=>{
+const main=document.getElementById("menu"), giochi=[...document.querySelectorAll(".gioco")];
+if(!main||!giochi.length)return;
+const st=document.createElement("style");
+st.textContent=".intro[hidden],main[hidden],#sorpresa[hidden]{display:none}body.extra .barra{display:none}#sorpresa{text-shadow:0 1px 8px #24070f,0 0 4px #24070f;padding-top:80px}#sorpresa .gioco:first-of-type{border:0;margin-top:20px}.teaser{margin-top:72px;padding:40px 0 20px;border-top:1px solid rgba(232,198,122,.35)}.teaser h3{font-size:2.2rem;font-weight:400;font-style:italic}.teaser p{margin-top:10px;font-size:1.15rem}.apri{animation:pulsa 1.4s ease-in-out infinite}@keyframes pulsa{50%{transform:scale(1.07)}}";
+document.head.appendChild(st);
+main.insertAdjacentHTML("beforeend",'<section class="teaser"><h3>Non è finita qui…</h3><p>C’è ancora qualcosa che ti aspetta</p><button class="pill apri">Hai il coraggio di scoprirlo?</button></section>');
+const pagina=document.createElement("div");
+pagina.id="sorpresa"; pagina.hidden=true;
+pagina.innerHTML='<h1>Sorpresa!</h1><p style="margin-top:12px;font-size:1.15rem">Prima brinda, poi scopri il tuo 2027</p>';
+giochi.forEach(g=>{g.classList.remove("rivela","nascosto");pagina.appendChild(g)});
+pagina.insertAdjacentHTML("beforeend",'<button class="pill torna" style="margin-top:56px">← Torna al menù</button>');
+main.after(pagina);
+const intro=document.querySelector(".intro"), teaser=main.querySelector(".teaser");
+function vai(){
+  const extra=location.hash==="#sorpresa", prima=!pagina.hidden;
+  intro.hidden=main.hidden=extra; pagina.hidden=!extra; document.body.classList.toggle("extra",extra);
+  if(extra){scrollTo({top:0,behavior:"instant"}); if(typeof raffica==="function")raffica(5)}
+  else if(prima)teaser.scrollIntoView({behavior:"instant"});
+}
+main.querySelector(".apri").onclick=()=>{location.hash="sorpresa"};
+pagina.querySelector(".torna").onclick=()=>{location.hash="menu"};
+addEventListener("hashchange",vai); vai();
+})();
+</script>
+</body>
+</html>
